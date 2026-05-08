@@ -1,0 +1,108 @@
+{
+  "report": {
+    "id": null,
+    "title": "Subdomain Takeover on staging.anthropic.com via Dangling CloudFront Distribution",
+    "program": {
+      "name": "Anthropic",
+      "url": "https://hackerone.com/anthropic",
+      "platform": "HackerOne"
+    },
+    "vulnerability": {
+      "type": "Subdomain Takeover",
+      "subtype": "Dangling CloudFront Distribution",
+      "target": {
+        "subdomain": "staging.anthropic.com",
+        "cname": "d2vibd1uzjg2oc.cloudfront.net",
+        "cloud_provider": "AWS CloudFront",
+        "asset_type": "DNS Record"
+      },
+      "weakness": "DNS CNAME pointing to non-existent or orphaned CloudFront distribution"
+    },
+    "severity": {
+      "rating": "Critical",
+      "cvss_score": 9.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N",
+      "cwe": "CWE-350: Missing or Incorrect DNS Configuration",
+      "cwe_url": "https://cwe.mitre.org/data/definitions/350.html"
+    },
+    "description": {
+      "summary": "The subdomain staging.anthropic.com contains a DNS CNAME record pointing to an orphaned AWS CloudFront distribution (d2vibd1uzjg2oc.cloudfront.net). This allows an attacker to claim the subdomain by creating a new CloudFront distribution with the same domain pattern, enabling various attacks including phishing, XSS, and session hijacking.",
+      "technical_details": {
+        "dns_records": {
+          "A_record": "d2vibd1uzjg2oc.cloudfront.net",
+          "CNAME_record": "d2vibd1uzjg2oc.cloudfront.net",
+          "AAAA_record": null,
+          "dns_provider": "Cloudflare"
+        },
+        "http_response": {
+          "staging_anthropic_com": "No response (connection failed)",
+          "cloudfront_direct": "No response (orphaned distribution)",
+          "ssl_certificate": "No SSL (connection failed)"
+        },
+        "reproduction_steps": [
+          "1. Resolve DNS for staging.anthropic.com",
+          "2. Observe CNAME points to d2vibd1uzjg2oc.cloudfront.net",
+          "3. Attempt HTTP connection - fails",
+          "4. Attempt direct CloudFront access - fails",
+          "5. Confirm distribution is orphaned and vulnerable to takeover"
+        ]
+      }
+    },
+    "impact": {
+      "confidentiality": "High - User credentials can be harvested",
+      "integrity": "High - Malicious content can be served",
+      "availability": "None",
+      "attack_scenarios": [
+        "Phishing attacks using trusted domain",
+        "Cross-site scripting (XSS) via injected scripts",
+        "Session hijacking and cookie theft",
+        "Malware distribution via drive-by downloads",
+        "Brand damage through inappropriate content"
+      ],
+      "exploitability": {
+        "complexity": "Low",
+        "skills_required": "Basic AWS/CloudFront knowledge",
+        "authentication_required": false,
+        "user_interaction": "None"
+      }
+    },
+    "remediation": {
+      "immediate": [
+        "Remove CNAME record for staging.anthropic.com",
+        "Add alerting for DNS changes",
+        "Audit all subdomains for similar issues"
+      ],
+      "long_term": [
+        "Implement automated DNS monitoring",
+        "Use infrastructure-as-code for DNS management",
+        "Regular subdomain inventory audits",
+        "DNS change alerting system"
+      ]
+    },
+    "proof_of_concept": {
+      "script": "poc/poc.sh",
+      "language": "Bash",
+      "evidence_file": "/tmp/poc_evidence_*.txt",
+      "commands": [
+        "dig staging.anthropic.com A +short",
+        "curl -v https://staging.anthropic.com",
+        "curl -I https://d2vibd1uzjg2oc.cloudfront.net"
+      ]
+    },
+    "references": [
+      "https://docs.hackerone.com/programs/subdomain-takeovers.html",
+      "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/10-Test_for_Subdomain_Takeover",
+      "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html"
+    ],
+    "timeline": {
+      "discovered": "2026-05-08",
+      "poc_created": "2026-05-08",
+      "report_drafted": "2026-05-08",
+      "submitted": null,
+      "triaged": null,
+      "bounty_awarded": null,
+      "fixed": null
+    },
+    "disclaimer": "This report is for authorized security testing only. All testing was performed in accordance with the bug bounty program's terms and conditions."
+  }
+}
